@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  m3-backend:
+    build: .
+    container_name: m3-backend
+    restart: always
+    ports:
+      - "5000:5000"
+    environment:
+      # Pass through env variables needed by the backend
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - DASHBOARD_USER=${DASHBOARD_USER:-admin}
+      - DASHBOARD_PASS=${DASHBOARD_PASS:-admin}
+      - SECRET_KEY=${SECRET_KEY}
+      # Allows CORS for specific origins or '*'
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-*}
+    volumes:
+      # Mount the sqlite database and `.gemini` keys locally so data persists across rebuilds
+      - ./backend/m3.db:/app/backend/m3.db
+      - ./backend/m3.db-shm:/app/backend/m3.db-shm
+      - ./backend/m3.db-wal:/app/backend/m3.db-wal
+ 

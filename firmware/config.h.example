@@ -1,0 +1,41 @@
+// ============================================================
+// config.h — Musa3ed (M3) AI Assistant Device Configuration
+// ============================================================
+// Copy this file to config.h.
+// Hardware pin assignments and default network settings.
+// WiFi credentials are stored in NVS after first-time captive
+// portal setup — this file only holds compile-time defaults.
+//
+// ============================================================
+
+#ifndef CONFIG_H
+#define CONFIG_H
+
+// ── Default backend (used until NVS is configured) ──
+#define BACKEND_HOST "192.168.1.100"
+#define BACKEND_PORT 5000
+
+// ── Button pins ─────────────────────────────────────
+// All buttons: one leg -> GPIO, other leg -> GND
+#define BTN_SELECT   15   // GPIO15 — INPUT_PULLUP
+#define BTN_LEFT     32   // GPIO32 — INPUT_PULLUP
+#define BTN_RIGHT    33   // GPIO33 — ADC1_CH5 (shared with mic)
+                          // Both button and mic coexist on GPIO33 via ADC threshold:
+                          //   ADC < 300  = button press (pulled to GND)
+                          //   ADC ~2048  = mic idle (mid-rail bias)
+                          //   micBusy flag disables button reads during recording
+
+// ── Microphone (MAX9814) ────────────────────────────
+// MAX9814 OUT -> GPIO33 (ADC1_CH5, WiFi-safe)
+// GPIO33 is shared with BTN_RIGHT via ADC threshold detection.
+#define MIC_ADC_PIN  33   // GPIO33 — ADC1_CH5
+
+// ── Audio output ────────────────────────────────────
+#define AUDIO_PIN    2    // GPIO2 — PWM -> HW-104 R channel -> speaker
+
+// ── Display (SSD1306 128x64 I2C) ───────────────────
+// Non-default I2C pins — using GPIO13/GPIO14
+#define DISPLAY_SDA  13   // GPIO13 — I2C SDA
+#define DISPLAY_SCL  14   // GPIO14 — I2C SCL
+
+#endif // CONFIG_H

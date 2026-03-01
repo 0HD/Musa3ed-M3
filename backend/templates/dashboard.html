@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Musa3ed Dashboard</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0 }
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+body {
+  font-family: 'Inter', sans-serif;
+  background: #060612;
+  color: #e0e4ef;
+  min-height: 100vh;
+  padding: 16px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+h1 {
+  grid-column: 1 / -1;
+  font-size: 1.2em;
+  font-weight: 700;
+  background: linear-gradient(90deg, #00d2ff, #7b2ff7);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.c {
+  background: #0a0e2a;
+  border: 1px solid #1a2050;
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ct {
+  font-size: .62em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: #3a4570;
+}
+#mirrorC { grid-column: 1 }
+.oled-w { display: flex; flex-direction: column; align-items: center; gap: 10px }
+#oled { border: 2px solid #0a1a5a; border-radius: 8px; image-rendering: pixelated }
+.r { display: flex; gap: 6px; width: 100% }
+.b {
+  flex: 1;
+  padding: 12px 4px;
+  border: 1px solid #1a2848;
+  border-radius: 10px;
+  background: #0c1228;
+  color: #7a8ab0;
+  font-size: .78em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s;
+  text-align: center;
+}
+.b:hover { background: #141e48; border-color: #3a5aaa; color: #fff; transform: translateY(-1px) }
+.b:active { transform: none; background: #0e1640 }
+.b.accent { background: linear-gradient(135deg, #667eea, #764ba2); border-color: transparent; color: #fff }
+.b.warm { background: linear-gradient(135deg, #f093fb, #f5576c); border-color: transparent; color: #fff }
+#respC { grid-column: 2 }
+#resp { font-size: .88em; line-height: 1.7; min-height: 60px; white-space: pre-wrap }
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 99px;
+  font-size: .6em;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.badge-voice { background: #4c1d95; color: #c4b5fd }
+.badge-cam { background: #164e63; color: #a5f3fc }
+.badge-error { background: #7f1d1d; color: #fca5a5 }
+#profileC { grid-column: 1 }
+#profName { font-size: 1.1em; font-weight: 700; color: #a5b4fc }
+#profNotes { font-size: .78em; color: #6b7599; line-height: 1.5 }
+#logC { grid-column: 2 }
+#log {
+  font-family: 'SF Mono', 'Consolas', monospace;
+  font-size: .65em;
+  color: #3a4a70;
+  max-height: 200px;
+  overflow-y: auto;
+  line-height: 1.6;
+  white-space: pre;
+}
+#bar {
+  grid-column: 1 / -1;
+  background: #0a0e2a;
+  border: 1px solid #1a2050;
+  border-radius: 10px;
+  padding: 8px 16px;
+  font-size: .72em;
+  color: #3a4a70;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #22c55e;
+  animation: pulse 2s infinite;
+}
+.dot.off { background: #ef4444; animation: none }
+@keyframes pulse { 0%, 100% { opacity: 1 } 50% { opacity: .3 } }
+</style>
+</head>
+<body>
+
+<h1>Musa3ed Dashboard</h1>
+
+<div class="c" id="mirrorC">
+  <div class="ct">ESP32 Display Mirror</div>
+  <div class="oled-w">
+    <img id="oled" width="384" height="192" src="/screen?t=0" alt="OLED mirror">
+    <div class="r">
+      <button class="b" onclick="vb('left')">&#9664; LEFT</button>
+      <button class="b accent" onclick="vb('select')">&#9679; SELECT</button>
+      <button class="b" onclick="vb('right')">RIGHT &#9654;</button>
+    </div>
+    <div class="r">
+      <button class="b warm" onclick="tr('voice')">&#127908; Voice</button>
+      <button class="b warm" onclick="tr('camera')">&#128247; Camera</button>
+      <button class="b" onclick="tr('replay')">&#128257; Replay</button>
+    </div>
+  </div>
+</div>
+
+<div class="c" id="respC">
+  <div class="ct">AI Response <span id="badge"></span></div>
+  <div id="resp">Waiting for interaction...</div>
+</div>
+
+<div class="c" id="profileC">
+  <div class="ct">User Profile &amp; Memory</div>
+  <div id="profName">Loading...</div>
+  <div id="profNotes"></div>
+  <div style="margin-top:8px;font-size:.7em;color:#3a4a70">
+    History: <span id="histCount">0</span> msgs |
+    Reminders: <span id="remCount">0</span> |
+    Alarms: <span id="almCount">0</span>
+  </div>
+</div>
+
+<div class="c" id="logC">
+  <div class="ct">Event Log</div>
+  <div id="log">Starting...</div>
+</div>
+
+<div id="bar">
+  <div class="dot" id="dot"></div>
+  <span id="barTxt">Connecting...</span>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let lts = 0, lines = [];
+
+function lg(m) {
+  const t = new Date().toLocaleTimeString();
+  lines.unshift(`[${t}] ${m}`);
+  if (lines.length > 80) lines.pop();
+  $('log').textContent = lines.join('\n');
+}
+
+function vb(btn) {
+  lg(`VBtn: ${btn}`);
+  fetch(`/vbtn/${btn}`, { method: 'POST' }).catch(() => {});
+}
+
+function tr(mode) {
+  lg(`Trigger: ${mode}`);
+  fetch(`/trigger/${mode}`, { method: 'POST' }).catch(() => {});
+}
+
+// OLED mirror refresh
+setInterval(() => {
+  $('oled').src = `/screen?t=${Date.now()}`;
+}, 600);
+
+// AI response polling
+setInterval(async () => {
+  try {
+    const d = await (await fetch('/last-response')).json();
+    if (d.timestamp > lts) {
+      lts = d.timestamp;
+      $('resp').textContent = d.text;
+      const m = d.mode.split(':')[0];
+      $('badge').innerHTML = `<span class="badge badge-${m}">${d.mode}</span>`;
+      lg(`[${d.mode}] ${d.text.substring(0, 80)}`);
+    }
+  } catch (e) {}
+}, 1500);
+
+// Profile + data polling
+async function updateProfile() {
+  try {
+    const p = await (await fetch('/profile')).json();
+    $('profName').textContent = p.name || 'User';
+    $('profNotes').textContent = p.notes || '';
+    const h = await (await fetch('/history')).json();
+    $('histCount').textContent = h.length;
+  } catch (e) {}
+  try {
+    const r = await (await fetch('/reminders')).text();
+    $('remCount').textContent = (r.match(/\u2022/g) || []).length;
+    const a = await (await fetch('/alarms')).text();
+    $('almCount').textContent = (a.match(/\u2022/g) || []).length;
+  } catch (e) {}
+}
+updateProfile();
+setInterval(updateProfile, 5000);
+
+// Health check
+setInterval(async () => {
+  try {
+    const r = await fetch('/');
+    $('dot').className = r.ok ? 'dot' : 'dot off';
+    $('barTxt').textContent = r.ok ? 'Connected \u00b7 M3 AI Backend' : 'Disconnected';
+  } catch (e) {
+    $('dot').className = 'dot off';
+    $('barTxt').textContent = 'Unreachable';
+  }
+}, 4000);
+
+lg('Dashboard loaded');
+</script>
+</body>
+</html>

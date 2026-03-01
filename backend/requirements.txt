@@ -1,0 +1,10 @@
+google-genai>=1.16
+flask
+werkzeug
+python-dotenv
+numpy
+Pillow
+
+# Optional: only needed for PC microphone recording (not ESP32)
+# Uncomment if you want to use the host PC's microphone
+# sounddevice

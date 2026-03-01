@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="/app/">
+  <title>Musa3ed — Companion App</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
+</head>
+<body>
+
+  <!-- Login / Sign-up screen (shown when not authenticated) -->
+  <div id="login-screen" class="login-screen">
+    <div class="login-card">
+      <h1 class="login-title">Musa3ed</h1>
+      <p class="login-subtitle" id="loginSubtitle">Sign in to continue</p>
+
+      <!-- Sign in form -->
+      <form id="loginForm" class="login-form" onsubmit="M3.submitLogin(event)">
+        <div class="login-field login-server-url-wrap" id="loginServerUrlWrap">
+          <label for="loginServerUrl">Server URL</label>
+          <input type="text" id="loginServerUrl" placeholder="https://your-m3-server.com" autocomplete="url">
+        </div>
+        <div class="login-field">
+          <label for="loginUsername">Username</label>
+          <input type="text" id="loginUsername" placeholder="Username" required autocomplete="username">
+        </div>
+        <div class="login-field">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" placeholder="Password" required autocomplete="current-password">
+        </div>
+        <div class="login-err" id="loginError"></div>
+        <button type="submit" class="login-btn" id="loginSubmitBtn">Sign in</button>
+        <a href="#" class="login-link" id="loginToRegister">Don't have an account? Sign up.</a>
+      </form>
+
+      <!-- Sign up form -->
+      <form id="registerForm" class="login-form hidden" onsubmit="M3.submitRegister(event)">
+        <div class="login-field login-server-url-wrap" id="registerServerUrlWrap">
+          <label for="registerServerUrl">Server URL</label>
+          <input type="text" id="registerServerUrl" placeholder="https://your-m3-server.com" autocomplete="url">
+        </div>
+        <div class="login-field">
+          <label for="registerUsername">Username</label>
+          <input type="text" id="registerUsername" placeholder="Username" required autocomplete="username">
+        </div>
+        <div class="login-field">
+          <label for="registerPassword">Password</label>
+          <input type="password" id="registerPassword" placeholder="Password" required autocomplete="new-password">
+        </div>
+        <div class="login-field">
+          <label for="registerPasswordConfirm">Confirm password</label>
+          <input type="password" id="registerPasswordConfirm" placeholder="Confirm password" required autocomplete="new-password">
+        </div>
+        <div class="login-err" id="registerError"></div>
+        <div class="login-ok" id="registerSuccess"></div>
+        <button type="submit" class="login-btn" id="registerSubmitBtn">Create account</button>
+        <a href="#" class="login-link" id="registerToLogin">Already have an account? Sign in.</a>
+      </form>
+    </div>
+  </div>
+
+  <!-- Hamburger (mobile) -->
+  <button id="hamburger" class="hamburger" onclick="M3.toggleSidebar()">
+    <span></span><span></span><span></span>
+  </button>
+  <div id="sidebarOverlay" class="sidebar-overlay" onclick="M3.toggleSidebar()"></div>
+
+  <!-- Sidebar Navigation -->
+  <nav id="sidebar">
+    <div class="brand">
+      <div class="brand-icon">M3</div>
+      <span class="brand-name">Musa3ed</span>
+    </div>
+    <div class="nav-links">
+      <button class="nav-btn active" data-page="dashboard" title="Dashboard">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Dashboard</span>
+      </button>
+      <button class="nav-btn" data-page="voice" title="Voice">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        <span>Voice</span>
+      </button>
+      <button class="nav-btn" data-page="apps" title="Apps">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span>Apps</span>
+      </button>
+      <button class="nav-btn" data-page="memory" title="Memory">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        <span>Memory</span>
+      </button>
+      <button class="nav-btn" data-page="profile" title="Profile">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Profile</span>
+      </button>
+      <button class="nav-btn" data-page="device" title="Device">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
+        <span>Device</span>
+      </button>
+    </div>
+    <div class="nav-bottom">
+      <div class="conn-indicator" id="connIndicator">
+        <span class="conn-dot"></span>
+        <span id="connText">Disconnected</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main id="content">
+
+    <!-- === DASHBOARD PAGE === -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <h1>Dashboard</h1>
+        <p class="page-subtitle">Your Musa3ed overview</p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Device Display</div>
+          <div class="oled-container">
+            <img id="oled" width="384" height="192" alt="OLED Mirror" class="oled-img">
+            <div class="oled-placeholder" id="oledPlaceholder">Connect to backend to see display</div>
+          </div>
+          <div class="btn-row">
+            <button class="btn-sm" onclick="M3.vbtn('left')">&#9664; Left</button>
+            <button class="btn-sm accent" onclick="M3.vbtn('select')">&#9679; Select</button>
+            <button class="btn-sm" onclick="M3.vbtn('right')">Right &#9654;</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn-sm warm" onclick="M3.trigger('voice')">Voice</button>
+            <button class="btn-sm warm" onclick="M3.trigger('camera')">Camera</button>
+            <button class="btn-sm" onclick="M3.trigger('replay')">Replay</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Last Response <span id="respBadge" class="badge"></span></div>
+          <div id="lastResponse" class="response-text">Waiting for interaction...</div>
+          <div class="stats-row" id="statsRow">
+            <div class="stat"><span class="stat-num" id="statHist">0</span><span class="stat-label">Messages</span></div>
+            <div class="stat"><span class="stat-num" id="statRemind">0</span><span class="stat-label">Reminders</span></div>
+            <div class="stat"><span class="stat-num" id="statAlarm">0</span><span class="stat-label">Alarms</span></div>
+            <div class="stat"><span class="stat-num" id="statTasks">0</span><span class="stat-label">Tasks</span></div>
+            <div class="stat"><span class="stat-num" id="statNotes">0</span><span class="stat-label">Notes</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Quick Actions</div>
+        <div class="quick-actions">
+          <button class="qa-btn" onclick="M3.showPage('voice')">Talk to Musa3ed</button>
+          <button class="qa-btn" onclick="M3.openModal('reminder')">Add Reminder</button>
+          <button class="qa-btn" onclick="M3.openModal('task')">Add Task</button>
+          <button class="qa-btn" onclick="M3.openModal('note')">Quick Note</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- === VOICE PAGE === -->
+    <div class="page" id="page-voice">
+      <div class="page-header">
+        <h1>Voice Assistant</h1>
+        <p class="page-subtitle">Talk to Musa3ed from your browser</p>
+      </div>
+      <div class="voice-container">
+        <div class="voice-display">
+          <div id="voiceVisual" class="voice-visual idle">
+            <div class="pulse-ring"></div>
+            <div class="pulse-ring delay-1"></div>
+            <div class="pulse-ring delay-2"></div>
+            <div class="voice-icon">&#127908;</div>
+          </div>
+          <div id="voiceStatus" class="voice-status">Press and hold to record</div>
+        </div>
+        <div class="voice-controls">
+          <button id="btnRecord" class="btn-record"
+                  onmousedown="M3.startRecording()" onmouseup="M3.stopRecording()"
+                  ontouchstart="M3.startRecording()" ontouchend="M3.stopRecording()">
+            Hold to Record
+          </button>
+          <button id="btnToggleRecord" class="btn-toggle-record" onclick="M3.toggleRecording()">
+            Press to Record / Stop
+          </button>
+        </div>
+        <div class="voice-response-area">
+          <div class="card-title">Response</div>
+          <div id="voiceResponseText" class="response-text">Your AI response will appear here...</div>
+          <button id="btnPlayResponse" class="btn-sm accent" style="display:none" onclick="M3.playLastAudio()">Play Audio</button>
+        </div>
+      </div>
+      <div class="card" style="margin-top: 24px">
+        <div class="card-title-row">
+          <div class="card-title">Conversation History</div>
+          <button class="btn-text" onclick="M3.clearHistory()">Clear</button>
+        </div>
+        <div id="historyList" class="history-list">
+          <div class="empty-state">No conversation yet. Start talking!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- === APPS PAGE === -->
+    <div class="page" id="page-apps">
+      <div class="page-header">
+        <h1>Apps</h1>
+        <p class="page-subtitle">Manage your data</p>
+      </div>
+      <div class="tab-bar">
+        <button class="tab active" data-tab="reminders">Reminders</button>
+        <button class="tab" data-tab="alarms">Alarms</button>
+        <button class="tab" data-tab="contacts">Contacts</button>
+        <button class="tab" data-tab="messages">Messages</button>
+        <button class="tab" data-tab="notes">Notes</button>
+        <button class="tab" data-tab="tasks">Tasks</button>
+      </div>
+
+      <!-- Reminders Tab -->
+      <div class="tab-content active" id="tab-reminders">
+        <div class="card">
+          <div class="card-title-row">
+            <div class="card-title">Reminders</div>
+            <button class="btn-sm accent" onclick="M3.openModal('reminder')">+ Add</button>
+          </div>
+          <div class="filter-row">
+            <button class="filter-btn active" data-filter="all" onclick="M3.filterItems('reminder','all',this)">All</button>
+            <button class="filter-btn" data-filter="active" onclick="M3.filterItems('reminder','active',this)">Active</button>
+            <button class="filter-btn" data-filter="completed" onclick="M3.filterItems('reminder','completed',this)">Done</button>
+          </div>
+          <div id="remindersList" class="items-list"><div class="empty-state">No reminders yet</div></div>
+        </div>
+      </div>
+
+      <!-- Alarms Tab -->
+      <div class="tab-content" id="tab-alarms">
+        <div class="card">
+          <div class="card-title-row">
+            <div class="card-title">Alarms</div>
+            <button class="btn-sm accent" onclick="M3.openModal('alarm')">+ Add</button>
+          </div>
+          <div id="alarmsList" class="items-list"><div class="empty-state">No alarms yet</div></div>
+        </div>
+      </div>
+
+      <!-- Contacts Tab -->
+      <div class="tab-content" id="tab-contacts">
+        <div class="card">
+          <div class="card-title-row">
+            <div class="card-title">Contacts</div>
+            <button class="btn-sm accent" onclick="M3.openModal('contact')">+ Add</button>
+          </div>
+          <div id="contactsList" class="items-list"><div class="empty-state">No contacts yet</div></div>
+        </div>
+      </div>
+
+      <!-- Messages Tab (inbox from device users / family) -->
+      <div class="tab-content" id="tab-messages">
+        <div class="card">
+          <div class="card-title">Messages</div>
+          <p class="card-desc">Messages sent to you from the device or other users. Link contacts to accounts to receive voice messages.</p>
+          <div id="messagesList" class="items-list"><div class="empty-state">No messages yet</div></div>
+        </div>
+      </div>
+
+      <!-- Notes Tab -->
+      <div class="tab-content" id="tab-notes">
+        <div class="card">
+          <div class="card-title-row">
+            <div class="card-title">Notes</div>
+            <button class="btn-sm accent" onclick="M3.openModal('note')">+ Add</button>
+          </div>
+          <div id="notesList" class="items-list"><div class="empty-state">No notes yet</div></div>
+        </div>
+      </div>
+
+      <!-- Tasks Tab -->
+      <div class="tab-content" id="tab-tasks">
+        <div class="card">
+          <div class="card-title-row">
+            <div class="card-title">Tasks</div>
+            <button class="btn-sm accent" onclick="M3.openModal('task')">+ Add</button>
+          </div>
+          <div class="filter-row">
+            <button class="filter-btn active" data-filter="all" onclick="M3.filterItems('task','all',this)">All</button>
+            <button class="filter-btn" data-filter="active" onclick="M3.filterItems('task','active',this)">Active</button>
+            <button class="filter-btn" data-filter="completed" onclick="M3.filterItems('task','completed',this)">Done</button>
+          </div>
+          <div id="tasksList" class="items-list"><div class="empty-state">No tasks yet</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- === MEMORY PAGE === -->
+    <div class="page" id="page-memory">
+      <div class="page-header">
+        <h1>Memory</h1>
+        <p class="page-subtitle">What Musa3ed remembers about you</p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Memory Stats</div>
+          <div class="stat-list">
+            <div class="stat-item"><span>Total Memories</span><span id="memTotal">0</span></div>
+          </div>
+          <div id="memCategories" class="stat-list" style="margin-top: 8px"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Search Memory</div>
+          <div class="form-group">
+            <input type="text" id="memSearch" placeholder="Search memories..." onkeyup="M3.searchMemory()">
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title-row">
+          <div class="card-title">Knowledge Entries</div>
+          <button class="btn-sm accent" onclick="M3.openModal('knowledge')">+ Add</button>
+        </div>
+        <div id="knowledgeList" class="items-list"><div class="empty-state">No memories yet</div></div>
+      </div>
+    </div>
+
+    <!-- === PROFILE PAGE === -->
+    <div class="page" id="page-profile">
+      <div class="page-header">
+        <h1>Profile</h1>
+        <p class="page-subtitle">Your Musa3ed profile and preferences</p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">User Profile</div>
+          <form id="profileForm" onsubmit="M3.saveProfile(event)">
+            <div class="form-group">
+              <label>Display Name</label>
+              <input type="text" id="profName" placeholder="Your name">
+            </div>
+            <div class="form-group">
+              <label>Language</label>
+              <select id="profLang">
+                <option value="English">English</option>
+                <option value="Arabic">Arabic</option>
+                <option value="French">French</option>
+                <option value="Spanish">Spanish</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Interests (comma-separated)</label>
+              <input type="text" id="profInterests" placeholder="e.g. technology, cooking, travel">
+            </div>
+            <div class="form-group">
+              <label>Notes</label>
+              <textarea id="profNotes" rows="3" placeholder="Personal notes..."></textarea>
+            </div>
+            <div class="form-group">
+              <label>Volume</label>
+              <input type="range" id="profileVolume" min="0" max="100" value="100" style="width:100%; max-width:200px;">
+              <span id="profileVolumeLabel">100%</span>
+            </div>
+            <button type="submit" class="btn-sm accent">Save Profile</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-title">Data Stats</div>
+          <div class="stat-list">
+            <div class="stat-item"><span>Conversation Messages</span><span id="profHistCount">0</span></div>
+            <div class="stat-item"><span>Reminders</span><span id="profRemCount">0</span></div>
+            <div class="stat-item"><span>Alarms</span><span id="profAlmCount">0</span></div>
+            <div class="stat-item"><span>Contacts</span><span id="profConCount">0</span></div>
+            <div class="stat-item"><span>Notes</span><span id="profNoteCount">0</span></div>
+            <div class="stat-item"><span>Tasks</span><span id="profTaskCount">0</span></div>
+            <div class="stat-item"><span>Memories</span><span id="profMemCount">0</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- === DEVICE PAGE === -->
+    <div class="page" id="page-device">
+      <div class="page-header">
+        <h1>Device Configuration</h1>
+        <p class="page-subtitle">Connect and configure your M3 device</p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Account</div>
+          <div id="deviceAccountConnected" class="device-account-block">
+            <p class="card-desc">Signed in as <strong id="deviceAccountUsername">—</strong></p>
+            <div class="btn-row">
+              <button class="btn-sm" onclick="M3.disconnectBackend()">Disconnect</button>
+            </div>
+          </div>
+          <div id="deviceAccountDifferentServer" class="device-account-block hidden">
+            <p class="card-desc">Sign in to a different server.</p>
+            <div class="form-group">
+              <label>Server URL</label>
+              <input type="text" id="backendUrl" placeholder="http://192.168.1.100:5000">
+            </div>
+            <div class="form-group">
+              <label>Username</label>
+              <input type="text" id="backendUser" placeholder="Username" autocomplete="username">
+            </div>
+            <div class="form-group">
+              <label>Password</label>
+              <input type="password" id="backendPass" placeholder="Password" autocomplete="current-password">
+            </div>
+            <div class="btn-row">
+              <button class="btn-sm accent" onclick="M3.connectBackend()">Connect</button>
+            </div>
+          </div>
+          <button type="button" class="btn-text" id="deviceToggleDifferentServer" onclick="M3.toggleDifferentServer()" style="display: none;">Sign in to a different server</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">USB Serial (ESP32)</div>
+          <p class="card-desc">Connect to your M3 device via USB for configuration.</p>
+          <button class="btn-sm accent" id="btnSerial" onclick="M3.toggleSerial()">Connect USB</button>
+          <div id="serialStatus" class="status-text">Not connected</div>
+        </div>
+
+        <div class="card" id="serialConfigCard" style="opacity: 0.5; pointer-events: none;">
+          <div class="card-title">Device WiFi Setup (via USB)</div>
+          <form id="serialConfigForm" onsubmit="M3.sendSerialConfig(event)">
+            <div class="form-group">
+              <label>WiFi SSID</label>
+              <input type="text" id="cfgSSID" placeholder="Network Name">
+            </div>
+            <div class="form-group">
+              <label>WiFi Password</label>
+              <input type="password" id="cfgPass" placeholder="Network Password">
+            </div>
+            <div class="form-group">
+              <label>Backend Host IP</label>
+              <input type="text" id="cfgHost" placeholder="e.g. 192.168.1.10">
+            </div>
+            <div class="form-group">
+              <label>API Key</label>
+              <input type="text" id="cfgKey" placeholder="Device API Key">
+            </div>
+            <button type="submit" class="btn-sm accent">Flash to Device</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <div class="card-title">Your Devices</div>
+            <button class="btn-sm" onclick="M3.loadDevices()">Refresh</button>
+          </div>
+          <div id="devicesList" class="items-list"><div class="empty-state">Connect to see devices</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <div class="card-title">Serial Console</div>
+            <button class="btn-text" onclick="M3.clearConsole()">Clear</button>
+          </div>
+          <div id="serialConsole" class="console-output"></div>
+          <form class="console-input-row" onsubmit="M3.sendSerialCmd(event)">
+            <span class="prompt">&gt;</span>
+            <input type="text" id="serialInput" placeholder="Send command..." disabled>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal Overlay -->
+  <div id="modalOverlay" class="modal-overlay" onclick="M3.closeModal()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 id="modalTitle">Add Item</h3>
+        <button class="modal-close" onclick="M3.closeModal()">&times;</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div class="modal-footer">
+        <button class="btn-sm" onclick="M3.closeModal()">Cancel</button>
+        <button class="btn-sm accent" id="modalSubmit" onclick="M3.submitModal()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Dialog -->
+  <div id="confirmOverlay" class="modal-overlay" onclick="M3.cancelConfirm()">
+    <div class="modal modal-sm" onclick="event.stopPropagation()">
+      <div class="modal-header"><h3 id="confirmTitle">Confirm</h3></div>
+      <div class="modal-body"><p id="confirmMsg"></p></div>
+      <div class="modal-footer">
+        <button class="btn-sm" onclick="M3.cancelConfirm()">Cancel</button>
+        <button class="btn-sm warn" id="confirmYes" onclick="M3.doConfirm()">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>

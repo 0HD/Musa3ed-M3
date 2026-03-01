@@ -1,0 +1,65 @@
+# ──────────────────────────────────────────────────────────
+# M3 AI Assistant — .gitignore
+# ──────────────────────────────────────────────────────────
+
+# ── Environment & Secrets ─────────────────────────────────
+.env
+.env.local
+.env.production
+
+# ── Firmware secrets (real credentials) ───────────────────
+firmware/config.h
+
+# ── Python ────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+*.egg
+.venv/
+venv/
+env/
+
+# ── Database & Runtime Data ───────────────────────────────
+backend/m3.db
+backend/m3.db-shm
+backend/m3.db-wal
+backend/data/
+
+# ── Debug artifacts ───────────────────────────────────────
+debug.log
+backend/debug_*.wav
+backend/debug_*.jpg
+backend/debug_mic.wav
+backend/test_response.bin
+backend/test_results*.txt
+
+# ── IDE & OS ──────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Docker ────────────────────────────────────────────────
+docker-compose.override.yml
+
+# ── Node (if any tooling) ────────────────────────────────
+node_modules/
+package-lock.json
+
+# ── Report drafts & internal docs ────────────────────────
+docs/
+*.tmp
+~$*.docx
+
+# ── Claude / AI IDE artifacts ────────────────────────────
+.claude/
+.cursor/
+.pytest_cache/
+docs/Musa3ed_Project_Report.docx
